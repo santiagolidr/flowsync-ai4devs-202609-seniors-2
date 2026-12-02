@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/use-auth'
 import { useAuthForm } from '@/auth/use-auth-form'
 import { TaskItem } from '@/components/task-item'
 import { TaskFilter } from '@/components/task-filter'
+import { TaskProgress } from '@/components/task-progress'
 import { FieldError } from '@/components/field-error'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -45,6 +46,12 @@ export function TasksPage() {
   // Cuántas tareas hechas hay, para distinguir «el espacio está vacío» de
   // «no queda nada abierto». Solo se resuelve cuando hace falta.
   const [doneCount, setDoneCount] = useState<number | null>(null)
+  // Para la barra de progreso: abiertas y hechas de todo el equipo. Van aparte
+  // de `tasks` porque la vista por defecto deja fuera las hechas, y un filtro
+  // las cambia: el progreso no puede depender de lo que se esté mirando.
+  const [counts, setCounts] = useState<{ open: number; done: number } | null>(
+    null,
+  )
   const [title, setTitle] = useState('')
   const [statusError, setStatusError] = useState<string | null>(null)
   // Lo que una acción mía se ha llevado fuera de la vista actual. No es un
@@ -66,6 +73,40 @@ export function TasksPage() {
         : DEFAULT_LIST_STATUSES.includes(status),
     [statusParam],
   )
+
+  /** Mueve una tarea de un estado a otro en los contadores del progreso. */
+  const shiftCounts = useCallback((from: TaskStatus, to: TaskStatus) => {
+    const wasDone = from === 'done'
+    const isDone = to === 'done'
+    if (wasDone === isDone) return
+    setCounts((current) =>
+      current
+        ? {
+            open: current.open + (isDone ? -1 : 1),
+            done: current.done + (isDone ? 1 : -1),
+          }
+        : current,
+    )
+  }, [])
+
+  // El progreso se carga una vez, no al cambiar de filtro: no depende de él.
+  useEffect(() => {
+    if (!token) return
+
+    let cancelled = false
+
+    Promise.all([api.listTasks(token), api.listTasks(token, 'done')])
+      .then(([open, done]) => {
+        if (!cancelled) setCounts({ open: open.length, done: done.length })
+      })
+      // Si falla, simplemente no hay barra: el listado ya cuenta sus propios
+      // errores y no merece un segundo aviso por un adorno.
+      .catch(() => {})
+
+    return () => {
+      cancelled = true
+    }
+  }, [token])
 
   useEffect(() => {
     if (!token) return
@@ -141,6 +182,9 @@ export function TasksPage() {
       // La API devuelve la lista con las más recientes primero, así que la
       // recién creada entra por arriba. Sin recargar ni volver a pedirla.
       setTasks((current) => [created, ...(current ?? [])])
+      setCounts((current) =>
+        current ? { ...current, open: current.open + 1 } : current,
+      )
       setTitle('')
 
       // Toda tarea nace pendiente, así que con el filtro puesto en otro estado
@@ -168,6 +212,7 @@ export function TasksPage() {
             item.id === task.id ? { ...item, status } : item,
           ) ?? current,
       )
+      shiftCounts(previousStatus, status)
       setPendingIds((current) => new Set(current).add(task.id))
       setStatusError(null)
       setNotice(
@@ -192,6 +237,7 @@ export function TasksPage() {
               item.id === task.id ? { ...item, status: previousStatus } : item,
             ) ?? current,
         )
+        shiftCounts(status, previousStatus)
         setNotice(null)
         setStatusError(
           `No se ha podido cambiar el estado. ${
@@ -206,7 +252,7 @@ export function TasksPage() {
         })
       }
     },
-    [matchesFilter, pendingIds, token],
+    [matchesFilter, pendingIds, shiftCounts, token],
   )
 
   // Lo que se pinta no es lo que trajo la API sino lo que sigue cumpliendo el
@@ -273,6 +319,10 @@ export function TasksPage() {
           </div>
           <FieldError id="title-error" message={fieldErrors.title} />
         </form>
+
+        {counts && (
+          <TaskProgress done={counts.done} total={counts.open + counts.done} />
+        )}
 
         <div className="mb-6">
           <TaskFilter value={statusParam} onChange={handleFilter} />

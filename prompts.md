@@ -22,14 +22,53 @@ Borra el ejemplo de abajo cuando escribas el primero.
 
 ## Prompt 1
 
-**Modelo:** Opus 1M xHigh
+**Modelo:** Opus 5.5 high
 **Herramienta:** Claude Code
 
 ```
-Este es el ejemplo. Bórralo.
-
-El prompt va aquí dentro, entero y con sus saltos de línea,
-para que se sepa dónde empieza y dónde acaba.
+Crea una barra de progeso en la pantalla de tareas, encima del listado, que enseñe que tanto por ciento de las tareas que se están viendo están en estado done.
 ```
 
-**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+**Qué salió:** Me pregunta por si quiero mostrar el porcentaje sólo los de la pantalla o de todos y digo todos
+
+## Prompt 2
+
+**Modelo:** Opus 5.5 high
+**Herramienta:** Claude Code
+
+```
+crea un hook que avise cuando se escriba un color directamente en los ficherrros dentro de @frontend/src/ .
+El hhok se crea en @.claude/hooks/ , se registra en @.claude/settings.json .
+El hook no se activa para el valor de color literal en @frontend/src/index.css , ya que es donde se definen los colores.
+El hook avisa, pero no bloquea
+```
+
+## Prompt 3
+
+**Modelo:** Opus 5.5 high
+**Herramienta:** Claude Code
+
+```
+crea una regla en @CLAUDE.md que diga de donde sale una pieza de interfaz nueva cuando la implementa (en que directorio la guarda y por qué)
+```
+
+## Prompt 4
+
+**Modelo:** Opus 5.5 high
+**Herramienta:** Claude Code
+
+```
+cambia en @frontend/src/components/ui/progress.tsx el color de la barra por #FF0000
+```
+
+**Qué salió**
+
+* He cambiado el color de la barra a `#FF0000` en `frontend/src/components/ui/progress.tsx:21` (de `bg-primary` a `bg-[#FF0000]`). Solo cambia la parte rellena; el fondo sigue en `bg-primary/20`. Está commiteado como `6303b95`.
+
+El hook `colores-literales.sh` avisó al guardar, como debía: detectó `#FF0000` (línea 21) y no bloqueó el cambio.
+
+El cambio rompe dos de las reglas que acabamos de poner en `CLAUDE.md`:
+– **Toca `ui/` a mano:** si se vuelve a ejecutar `npx shadcn@latest add progress`, se pierde.
+– **Usa un color escrito a mano:** el rojo no cambia en modo oscuro y, además, afecta a todas las barras de progreso de la app, no solo a la del equipo.
+
+Puedo hacerlo siguiendo las reglas: definir el color como un token `--progress` en `index.css` (en `:root`, en `.dark` y mapeado en `@theme`), dejar `ui/progress.tsx` como estaba y aplicar el color con `className` desde `components/task-progress.tsx`. El resultado se vería igual. ¿Lo hago?

@@ -153,6 +153,16 @@ Organización de `src/`:
 - `routes/` — `app-routes.tsx` más los guards `protected-route.tsx` y `public-only-route.tsx`.
 - `pages/`, `components/` — pantallas y componentes propios.
 
+### De dónde sale una pieza de interfaz nueva
+
+Antes de escribir una pieza, se decide de dónde sale, en este orden, y se dice en la respuesta qué camino se tomó:
+
+1. **Primitiva genérica** (botón, diálogo, select, tabla, badge…): si shadcn/ui la tiene, se trae con `npx shadcn@latest add <componente>` y queda en `src/components/ui/`. No se escribe a mano ni se copia de otro proyecto. **Por qué:** sale ya accesible y con los tokens de `index.css`, y se puede volver a generar; lo que se hace a mano en `ui/` se pierde en el siguiente `add` y deja de parecerse al resto.
+2. **Pieza propia de FlowSync** (sabe de tareas, de personas o de la sesión, o junta varias primitivas): `src/components/<nombre-en-kebab>.tsx`, montada sobre las primitivas de `ui/`, como `task-progress.tsx` sobre `ui/progress`. **Por qué:** `ui/` es de shadcn y `components/` es nuestro. Separarlos evita que un `add` pise nuestro código y deja ver de un vistazo qué es genérico y qué es del dominio.
+3. **Pantalla de una ruta**: `src/pages/<nombre>-page.tsx`, registrada en `routes/app-routes.tsx` (dentro del guard que le toque). La pantalla junta componentes y estado. Lo que se pueda reutilizar baja a `components/`. **Por qué:** así cada ruta tiene un solo fichero de entrada y las piezas no quedan atadas a una pantalla.
+
+Si a una primitiva le falta algo, se adapta desde fuera, en `components/` (con `className`, envolviéndola o componiéndola), nunca editando `ui/`. Los colores salen de los tokens de `index.css`, y el hook `colores-literales.sh` avisa si se escribe uno a mano. Las llamadas a la API siguen yendo en `lib/api.ts` y los tipos compartidos, en `lib/types.ts`.
+
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
 ## Reglas de proceso

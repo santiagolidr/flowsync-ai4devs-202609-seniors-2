@@ -26,10 +26,39 @@ Borra el ejemplo de abajo cuando escribas el primero.
 **Herramienta:** Claude Code
 
 ```
-Este es el ejemplo. Bórralo.
-
-El prompt va aquí dentro, entero y con sus saltos de línea,
-para que se sepa dónde empieza y dónde acaba.
+necesito una barra de progreso sobre la pantalla de tareas, encima del listado, que enseñe qué parte de las tareas que se están viendo está en estado done
 ```
 
 **Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+Hizo una pregunta sobre que debia mostrar y ofrecio tres opciones
+
+---
+
+## Prompt 2
+
+**Modelo:** Opus 1M xHigh
+**Herramienta:** Claude Code
+
+```
+genera un hook que revise cuando un cambio escriba un color en hexadecimal en frontend/src, siempre y cuando no sea index.css porque aqui es donde debe ir. Avisa pero no bloquees los cambios. Agrega una regla para documentar en donde sale una pieza nueva de interfaz que es frontend/src/components/ui
+```
+
+**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+genero el hook usando un script que creo y lo registro en settings.json. genero un documento de convenciones y lo enlazon en CLAUDE.md
+
+---
+
+## Prompt 3
+
+**Modelo:** Opus 1M xHigh
+**Herramienta:** Claude Code
+
+```
+cambia la barra de progreso a un color #1d4ed8
+```
+
+**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+
+agrego el color en index.css, no lo hizo directo en los componentes de progreso
+
+---

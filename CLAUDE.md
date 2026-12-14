@@ -153,6 +153,16 @@ Organización de `src/`:
 - `routes/` — `app-routes.tsx` más los guards `protected-route.tsx` y `public-only-route.tsx`.
 - `pages/`, `components/` — pantallas y componentes propios.
 
+### De dónde sale una pieza de interfaz nueva
+
+Regla explícita, antes de escribir cualquier elemento de interfaz en `frontend/src/`:
+
+1. **Primero el catálogo.** Mira qué hay en `src/components/ui/` (hoy `alert`, `button`, `card`, `input`, `label`) y qué variantes y tamaños declara cada pieza (`button.tsx`: `variant`, `size`). Si una pieza existente resuelve lo que se pide, se reutiliza o se compone con ella; no se dibuja otra con `<div>` y clases sueltas.
+2. **Después shadcn.** Si falta la pieza y shadcn/ui la tiene, se trae con `npx shadcn@latest add <componente>` (entra en `src/components/ui/` y no se edita a mano). Solo si no existe en ninguno de los dos se inventa una, y se dice en la respuesta por qué no servía ninguna del catálogo.
+3. **Colores solo con tokens semánticos.** Se usan las clases que salen de `src/index.css` (`bg-primary`, `text-primary-foreground`, `bg-muted`, `text-muted-foreground`, `border-border`, `bg-destructive`…). Nada de hexadecimales (`#1D4ED8`) ni de paleta cruda de Tailwind (`bg-blue-600`, `text-white`) fuera de `src/index.css`. Si hace falta un color que no existe, se declara antes como token en `src/index.css` (`:root` y `.dark`) y se usa por su nombre.
+
+El hook `PostToolUse` `.claude/hooks/avisar-colores-literales.sh` revisa cada archivo de `frontend/src/` (salvo `index.css`) que se escribe con Write/Edit y, si encuentra colores literales, devuelve un aviso con el marcador `ADVERTENCIA_COLOR_LITERAL`, la ruta y las líneas. **Avisa, no bloquea**: cuando salte, se sustituye el literal por un token semántico en vez de ignorarlo. Lo que el hook no puede comprobar (si la pieza debía salir del catálogo) es responsabilidad de los puntos 1 y 2.
+
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
 ## Reglas de proceso

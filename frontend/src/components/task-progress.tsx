@@ -36,7 +36,7 @@ export function TaskProgress({ tasks }: TaskProgressProps) {
         aria-valuetext={`${percent} %: ${done} de ${tasks.length} tareas hechas`}
       >
         <div
-          className="bg-primary h-full rounded-full transition-[width]"
+          className="h-full rounded-full bg-[#1D4ED8] transition-[width]"
           style={{ width: `${percent}%` }}
         />
       </div>
